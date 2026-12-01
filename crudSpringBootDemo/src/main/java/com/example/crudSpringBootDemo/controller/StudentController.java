@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/student")
 public class StudentController {
@@ -35,6 +37,30 @@ public class StudentController {
         }
 
         return  ResponseEntity.ok(getStudent);
+    }
+
+    //    get all student
+    @GetMapping("/")
+    public ResponseEntity<List<Student>> GetAllStudent(){
+        List<Student> getStudent = StudentService.getAllStudent();
+
+        if (getStudent == null){
+            return ResponseEntity.notFound().build();
+        }
+
+        return  ResponseEntity.ok(getStudent);
+    }
+
+    //    update student
+    @PutMapping("/{id}")
+    public ResponseEntity<Student> UpdateStudent(@PathVariable Long id, @RequestBody Student student) {
+        Student updatedStudent = studentService.updateStudent(id, student);
+
+        if (updatedStudent == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(updatedStudent);
     }
 
 

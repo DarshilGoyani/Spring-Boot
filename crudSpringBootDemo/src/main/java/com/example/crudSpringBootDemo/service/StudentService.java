@@ -5,6 +5,7 @@ import com.example.crudSpringBootDemo.entity.Student;
 import com.example.crudSpringBootDemo.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -28,5 +29,28 @@ public class StudentService {
         }
 
         return null;
+    }
+
+    public static List<Student> getAllStudent(){
+        List<Student> studentList = studentRepository.findAll();
+        return studentList;
+    }
+
+    public static Student updateStudent(Long id, Student studentReq){
+        Optional<Student> existingStudent = studentRepository.findById(id);
+
+        if (existingStudent.isEmpty()){
+            return null;
+        }
+
+        Student studentToSave = existingStudent.get();
+
+        studentToSave.setName(studentReq.getName());
+        studentToSave.setAge(studentReq.getAge());
+        studentToSave.setEmail(studentReq.getEmail());
+        studentToSave.setSubject(studentReq.getSubject());
+        studentToSave.setRollNo(studentReq.getRollNo());
+
+        return studentRepository.save(studentToSave);
     }
 }
