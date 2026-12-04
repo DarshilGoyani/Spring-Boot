@@ -63,5 +63,14 @@ public class StudentController {
         return ResponseEntity.ok(updatedStudent);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> DeleteStudent(@PathVariable Long id){
+        Boolean isDeleted = studentService.deleteStudent(id);
+
+        if (isDeleted){
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok("Record Deleted");
+    }
 
 }

@@ -53,4 +53,15 @@ public class StudentService {
 
         return studentRepository.save(studentToSave);
     }
+
+
+     public Boolean deleteStudent(Long id){
+        Boolean isStudent = studentRepository.existsById(id);
+
+        if (!isStudent) return false;
+
+        studentRepository.deleteById(id);
+
+        return true;
+     }
 }
