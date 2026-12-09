@@ -73,4 +73,14 @@ public class StudentController {
         return ResponseEntity.ok("Record Deleted");
     }
 
+//    soft delete
+    @PatchMapping("/{id}")
+    public ResponseEntity<String> softDeleteStudent(@PathVariable Long id){
+        Boolean isDeleted = studentService.softDeleteStudent(id);
+
+        if (isDeleted){
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok("Record Deleted");
+    }
 }

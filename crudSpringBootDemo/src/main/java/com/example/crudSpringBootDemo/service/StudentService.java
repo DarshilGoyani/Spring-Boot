@@ -1,5 +1,5 @@
-package com.example.crudSpringBootDemo.service;
 
+package com.example.crudSpringBootDemo.service;
 
 import com.example.crudSpringBootDemo.entity.Student;
 import com.example.crudSpringBootDemo.repository.StudentRepository;
@@ -11,35 +11,36 @@ import java.util.Optional;
 @Service
 public class StudentService {
 
-    private static StudentRepository studentRepository;
+    private final StudentRepository studentRepository;
 
-    public StudentService(StudentRepository studentRepository){
+    public StudentService(StudentRepository studentRepository) {
         this.studentRepository = studentRepository;
     }
-    public Student createdStudent(Student studentReq){
-        Student studentResp = studentRepository.save(studentReq);
-        return studentResp;
+
+    // Create student
+    public Student createdStudent(Student studentReq) {
+        studentReq.setDeleted(false);
+        return studentRepository.save(studentReq);
     }
 
-    public static Student getOneStudent(Long id){
-        Optional<Student> studentResp = studentRepository.findById(id);
+    // Get one student
+    public static Student getOneStudent(Long id) {
+        Optional<Student> studentResp =
+                studentRepository.findByIdAndDeletedIsFalse(id);
 
-        if (studentResp.isPresent()){
-            return  studentResp.get();
-        }
-
-        return null;
+        return studentResp.orElse(null);
     }
 
-    public static List<Student> getAllStudent(){
-        List<Student> studentList = studentRepository.findAll();
-        return studentList;
+    // Get all students
+    public static List<Student> getAllStudent() {
+        return studentRepository.findByDeletedIsFalse();
     }
 
-    public static Student updateStudent(Long id, Student studentReq){
+    // Update student
+    public Student updateStudent(Long id, Student studentReq) {
         Optional<Student> existingStudent = studentRepository.findById(id);
 
-        if (existingStudent.isEmpty()){
+        if (existingStudent.isEmpty()) {
             return null;
         }
 
@@ -50,18 +51,35 @@ public class StudentService {
         studentToSave.setEmail(studentReq.getEmail());
         studentToSave.setSubject(studentReq.getSubject());
         studentToSave.setRollNo(studentReq.getRollNo());
+        studentToSave.setDeleted(false);
 
         return studentRepository.save(studentToSave);
     }
 
-
-     public Boolean deleteStudent(Long id){
-        Boolean isStudent = studentRepository.existsById(id);
-
-        if (!isStudent) return false;
+    // Hard delete
+    public Boolean deleteStudent(Long id) {
+        if (!studentRepository.existsById(id)) {
+            return false;
+        }
 
         studentRepository.deleteById(id);
+        return true;
+    }
+
+    // Soft delete
+    public Boolean softDeleteStudent(Long id) {
+        Optional<Student> existingStudent =
+                studentRepository.findByIdAndDeletedIsFalse(id);
+
+        if (existingStudent.isEmpty()) {
+            return false;
+        }
+
+        Student studentToSave = existingStudent.get();
+        studentToSave.setDeleted(true);
+
+        studentRepository.save(studentToSave);
 
         return true;
-     }
+    }
 }
